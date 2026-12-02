@@ -1,6 +1,6 @@
 # Portfolio
 
-Malama Masheke's portfolio. Next.js App Router, TypeScript, Tailwind CSS v4, statically exported for GitHub Pages.
+Malama Masheke's portfolio. Next.js App Router, TypeScript, Tailwind CSS v4, statically exported and hosted on Vercel.
 
 All copy is sourced from [`CV.md`](./CV.md) and mirrored into [`lib/content.ts`](./lib/content.ts), which is the only file the page components read from.
 
@@ -25,7 +25,7 @@ npm run serve
 
 ## Deploy
 
-Pushing to `main` runs [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml), which builds the static export and publishes it to GitHub Pages. Enable Pages in the repo settings with source set to "GitHub Actions".
+Vercel deploys the site to malamamasheke.com on every push to `main`.
 
 ## Still needed
 
