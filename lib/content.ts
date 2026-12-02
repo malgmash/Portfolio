@@ -121,7 +121,7 @@ export const education: EducationEntry[] = [
     institution: "Livingstone College",
     location: "Salisbury, NC",
     credential: "Undergraduate, Computer Information Systems",
-    dates: "January 2026 to December 2029",
+    dates: "January 2026 to May 2029 (expected)",
     honors: ["Presidential Scholar", "GPA: 4.0", "Honors Student"],
   },
 ];
@@ -131,7 +131,7 @@ export const continuingEducation: ContinuingEducationEntry = {
   provider: "Oak Academy via Udemy",
 };
 
-// Order: Demos, AuditX, Dental Time Machine, Tri-Ask-Me.
+// Order: Demos, AuditX, Dental Time Machine, Tri-Ask-Me, Last Call.
 export const projects: Project[] = [
   {
     slug: "demos",
@@ -269,9 +269,53 @@ export const projects: Project[] = [
       alt: "Tri-Ask-Me pipeline diagram: tickets flow through an orchestrator to a retriever, classifier, and responder, ending in a reply or an escalation",
     },
   },
+  {
+    slug: "last-call",
+    title: "Last Call, AI Group-Payment App for Clubs",
+    subtitle: "PayPal AI Hackathon, 3-person team, AI reader, money math and database owner (November 2026)",
+    description:
+      "Built with two teammates a group-payment app where friends pledge toward a club goal, PayPal holds each pledge without charging it, and only if the group reaches its goal is everyone charged once for their fair share. If the goal is missed, every hold is cancelled and nobody pays. Runs in PayPal's sandbox; hackathon results are pending.",
+    details: [
+      "Owned the AI pledge reader: a large language model (openai/gpt-oss-20b on Groq) turns a friend's own words, like \"down if Jay goes, max 40\", into a suggested amount, cap and condition, and the friend confirms or fixes it before anything is saved",
+      "Kept the AI away from the money: plain Python validates every model answer, drops unknown fields, rejects wrong types, refuses NaN and Infinity, and parses decimals as text so no float is ever made",
+      "Wrote the money math in whole cents with unit tests: PayPal fee estimates, a goal raised just enough that the club still receives the full amount, fair shares, and the goal check",
+      "Wrote the circle rule for conditional pledges, so a pledge like \"in if Ana is\" only counts when the people it depends on are in",
+      "Designed the PostgreSQL schema and database layer on Neon, and deployed the Flask app to Render with a health check that confirms the database connection",
+      "Built an honest AI accuracy test: 50 made-up messages locked with a SHA-256 hash before any prompt tuning, scoring 43 of 50 on the first run, with 4 of the 7 misses being amounts written as words, which the app refuses on purpose",
+      "Reviewed teammates' pull requests on the payment capture code, with every change reaching main through a pull request and pytest",
+    ],
+    stack: [
+      "Python",
+      "Flask",
+      "PostgreSQL",
+      "Neon",
+      "PayPal Orders and Payments APIs",
+      "Groq",
+      "LLM",
+      "pytest",
+      "Render",
+    ],
+    repoUrl: "https://github.com/Optimistic-max/Last-Call",
+    liveUrl: "https://last-call-cr7n.onrender.com",
+    image: {
+      src: "/last-call-screenshot.png",
+      width: 1887,
+      height: 828,
+      alt: "Last Call organizer dashboard for a \"Night out\" event: share link, $0.00 held so far, people counted, and a goal of $41.07 so the club gets a full $40.00 after fees",
+    },
+  },
 ];
 
 export const experience: ExperienceEntry[] = [
+  {
+    title: "Physics and Programming Tutor",
+    org: "Livingstone College",
+    dateLine: "Fall 2026 to Present",
+    bullets: [
+      "Tutor college students in physics and beginner programming for 8 hours each week",
+      "Break problems into smaller steps and adjust explanations so students can understand their errors and debug their own code",
+    ],
+  },
   {
     title: "NSF-Funded Spectrum Sizzle Workshop, SMART Hub",
     org: "Baylor University",
