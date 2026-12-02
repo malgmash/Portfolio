@@ -120,7 +120,7 @@ export const education: EducationEntry[] = [
   {
     institution: "Livingstone College",
     location: "Salisbury, NC",
-    credential: "Undergraduate, Computer Information Systems",
+    credential: "B.S. Computer Science",
     dates: "January 2026 to May 2029 (expected)",
     honors: ["Presidential Scholar", "GPA: 4.0", "Honors Student"],
   },
@@ -162,7 +162,7 @@ export const projects: Project[] = [
     repoUrl: "https://github.com/malgmash/Demos",
     liveUrl: "https://demos-rust-eight.vercel.app/",
     image: {
-      src: "/demos-screenshot.png",
+      src: "/demos-screenshot.webp",
       width: 1919,
       height: 942,
       alt: "Dēmos workspace dashboard showing sessions, total votes cast, and turnout",
@@ -201,7 +201,7 @@ export const projects: Project[] = [
     repoUrl: "https://github.com/malgmash/AuditX",
     liveUrl: "https://audit-x-three.vercel.app",
     image: {
-      src: "/auditx-screenshot.png",
+      src: "/auditx-screenshot.webp",
       width: 1888,
       height: 859,
       alt: "AuditX admin Employees view listing 49 people with department, risk score, open cases, and amount at risk, sorted by amount at risk",
@@ -240,7 +240,7 @@ export const projects: Project[] = [
     repoUrl: "https://github.com/gbemilekeadesiyan-a11y/Dental-Time-Machine",
     liveUrl: "https://dental-time-machine-965s.vercel.app/",
     image: {
-      src: "/dental-time-machine-screenshot.png",
+      src: "/dental-time-machine-screenshot.webp",
       width: 1891,
       height: 865,
       alt: "Dental Time Machine step 1 of 6, \"Tell us about your care\", with a chat assistant asking what the dentist recommended, a language picker set to English, and Talk and Send buttons",
@@ -298,7 +298,7 @@ export const projects: Project[] = [
     repoUrl: "https://github.com/Optimistic-max/Last-Call",
     liveUrl: "https://last-call-cr7n.onrender.com",
     image: {
-      src: "/last-call-screenshot.png",
+      src: "/last-call-screenshot.webp",
       width: 1887,
       height: 828,
       alt: "Last Call organizer dashboard for a \"Night out\" event: share link, $0.00 held so far, people counted, and a goal of $41.07 so the club gets a full $40.00 after fees",
@@ -328,8 +328,8 @@ export const experience: ExperienceEntry[] = [
     stack: ["MATLAB", "signal processing", "RF spectrum fundamentals"],
     image: {
       src: "/spectrum-sizzle.jpeg",
-      width: 1538,
-      height: 2048,
+      width: 1200,
+      height: 1598,
       alt: "Working at a signal-analysis workstation during the NSF-Funded Spectrum Sizzle Workshop",
     },
   },
@@ -343,8 +343,8 @@ export const experience: ExperienceEntry[] = [
     ],
     image: {
       src: "/cato-university.jpeg",
-      width: 4284,
-      height: 5712,
+      width: 1200,
+      height: 1600,
       alt: "Wearing a Cato University conference badge at Cato University 2026",
     },
   },

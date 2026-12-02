@@ -26,7 +26,7 @@ export default function Nav() {
   }, [open]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-border/80 bg-bg/85 backdrop-blur">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-border/80 bg-bg/95">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
         <a
           href="#top"

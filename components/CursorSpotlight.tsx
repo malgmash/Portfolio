@@ -28,6 +28,7 @@ export default function CursorSpotlight() {
   const circleRef = useRef<SVGCircleElement | null>(null);
   const cutoutGroupRef = useRef<SVGGElement | null>(null);
   const patternRef = useRef<SVGGElement | null>(null);
+  const layerRefs = useRef<(SVGRectElement | null)[]>([]);
 
   const initialDigits = Array.from({ length: GRID_COLS * GRID_ROWS }, (_, i) => (i % 2 === 0 ? "0" : "1"));
 
@@ -61,44 +62,74 @@ export default function CursorSpotlight() {
     const target = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
     const current = { ...target };
 
+    // Only the area around the circle is ever visible, so the painted layers
+    // are sized to that box instead of the whole viewport.
+    const apply = () => {
+      const circle = circleRef.current;
+      if (circle) {
+        circle.setAttribute("cx", String(current.x));
+        circle.setAttribute("cy", String(current.y));
+      }
+      const box = {
+        x: String(current.x - RADIUS),
+        y: String(current.y - RADIUS),
+        width: String(RADIUS * 2),
+        height: String(RADIUS * 2),
+      };
+      for (const layer of layerRefs.current) {
+        if (!layer) continue;
+        layer.setAttribute("x", box.x);
+        layer.setAttribute("y", box.y);
+        layer.setAttribute("width", box.width);
+        layer.setAttribute("height", box.height);
+      }
+    };
+
+    // The loop runs only while the circle is catching up to the pointer,
+    // and stops once it has arrived.
+    let rafId: number | null = null;
+    const tick = () => {
+      const dx = target.x - current.x;
+      const dy = target.y - current.y;
+      if (Math.abs(dx) < 0.1 && Math.abs(dy) < 0.1) {
+        current.x = target.x;
+        current.y = target.y;
+        apply();
+        rafId = null;
+        return;
+      }
+      current.x += dx * LERP;
+      current.y += dy * LERP;
+      apply();
+      rafId = requestAnimationFrame(tick);
+    };
+
     const onPointerMove = (e: PointerEvent) => {
       target.x = e.clientX;
       target.y = e.clientY;
+      if (rafId === null) rafId = requestAnimationFrame(tick);
     };
     window.addEventListener("pointermove", onPointerMove, { passive: true });
-
-    let rafId: number;
-    const tick = () => {
-      current.x += (target.x - current.x) * LERP;
-      current.y += (target.y - current.y) * LERP;
-
-      const root = rootRef.current;
-      if (root) {
-        root.style.setProperty("--cursor-x", `${current.x}px`);
-        root.style.setProperty("--cursor-y", `${current.y}px`);
-      }
-      if (circleRef.current) {
-        circleRef.current.setAttribute("cx", String(current.x));
-        circleRef.current.setAttribute("cy", String(current.y));
-      }
-      rafId = requestAnimationFrame(tick);
-    };
-    rafId = requestAnimationFrame(tick);
+    apply();
 
     return () => {
       window.removeEventListener("pointermove", onPointerMove);
-      cancelAnimationFrame(rafId);
+      if (rafId !== null) cancelAnimationFrame(rafId);
     };
   }, [enabled]);
 
   useEffect(() => {
     if (!enabled) return;
 
+    // The element list only changes when the page's DOM changes, so it is
+    // cached and refreshed from the MutationObserver instead of on every scroll.
+    let elements = document.querySelectorAll<HTMLElement>(EXCLUDE_SELECTOR);
+    let lastMarkup = "";
+
     const recompute = () => {
       const g = cutoutGroupRef.current;
       if (!g) return;
 
-      const elements = document.querySelectorAll<HTMLElement>(EXCLUDE_SELECTOR);
       const rects: DOMRect[] = [];
       elements.forEach((el) => {
         const rect = el.getBoundingClientRect();
@@ -110,12 +141,15 @@ export default function CursorSpotlight() {
       });
 
       const pad = 4;
-      g.innerHTML = rects
+      const markup = rects
         .map(
           (r) =>
             `<rect x="${r.left - pad}" y="${r.top - pad}" width="${r.width + pad * 2}" height="${r.height + pad * 2}" rx="6" fill="black" />`
         )
         .join("");
+      if (markup === lastMarkup) return;
+      lastMarkup = markup;
+      g.innerHTML = markup;
     };
 
     let rafId: number | null = null;
@@ -131,7 +165,20 @@ export default function CursorSpotlight() {
     window.addEventListener("resize", schedule);
     window.addEventListener("scroll", schedule, { passive: true, capture: true });
 
-    const mutationObserver = new MutationObserver(schedule);
+    // Ignore changes the spotlight makes to itself (mask rebuilds, digit
+    // shuffles) and to elements that opt out, such as the typing headline.
+    // Reacting to those re-measured the whole page on every frame.
+    const isIgnored = (node: Node) => {
+      const el = node instanceof Element ? node : node.parentElement;
+      if (!el) return true;
+      if (rootRef.current?.contains(el)) return true;
+      return el.closest("[data-spotlight-ignore]") !== null;
+    };
+    const mutationObserver = new MutationObserver((records) => {
+      if (records.every((r) => isIgnored(r.target))) return;
+      elements = document.querySelectorAll<HTMLElement>(EXCLUDE_SELECTOR);
+      schedule();
+    });
     mutationObserver.observe(document.body, { childList: true, subtree: true });
 
     const resizeObserver = new ResizeObserver(schedule);
@@ -218,13 +265,28 @@ export default function CursorSpotlight() {
       </defs>
 
       <rect
-        width="100%"
-        height="100%"
+        ref={(el) => {
+          layerRefs.current[0] = el;
+        }}
+        x="-1000"
+        y="-1000"
+        width="0"
+        height="0"
         fill={glowColor}
         mask="url(#spotlight-mask)"
         style={{ mixBlendMode: glowBlend }}
       />
-      <rect width="100%" height="100%" fill="url(#spotlight-binary)" mask="url(#spotlight-mask)" />
+      <rect
+        ref={(el) => {
+          layerRefs.current[1] = el;
+        }}
+        x="-1000"
+        y="-1000"
+        width="0"
+        height="0"
+        fill="url(#spotlight-binary)"
+        mask="url(#spotlight-mask)"
+      />
     </svg>
   );
 }

@@ -30,9 +30,11 @@ export default function TypingText({
     }
 
     if (isDeleting && text === "") {
-      setIsDeleting(false);
-      setPhraseIndex((i) => (i + 1) % phrases.length);
-      return;
+      const timeout = setTimeout(() => {
+        setIsDeleting(false);
+        setPhraseIndex((i) => (i + 1) % phrases.length);
+      }, deletingSpeedMs);
+      return () => clearTimeout(timeout);
     }
 
     const timeout = setTimeout(
@@ -47,7 +49,7 @@ export default function TypingText({
   }, [text, isDeleting, phraseIndex, phrases, pauseMs, typingSpeedMs, deletingSpeedMs]);
 
   return (
-    <p className={className}>
+    <p className={className} data-spotlight-ignore>
       <span aria-live="polite">{text}</span>
       <span
         aria-hidden="true"
